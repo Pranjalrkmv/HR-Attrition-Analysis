@@ -1,0 +1,57 @@
+// ===== Core Aggregates =====
+Total Employees = DISTINCTCOUNT(Employees[EmployeeNumber])
+
+Total Attrition = CALCULATE([Total Employees], Employees[Attrition] = "Yes")
+
+Attrition Rate % = DIVIDE([Total Attrition], [Total Employees], 0)
+
+Avg Monthly Income = AVERAGE(Employees[MonthlyIncome])
+
+Avg Age = AVERAGE(Employees[Age])
+
+Avg Years at Company = AVERAGE(Employees[YearsAtCompany])
+
+Avg Job Satisfaction = AVERAGE(Employees[JobSatisfaction])
+
+// ===== Overtime Impact =====
+Overtime Attrition Rate % =
+CALCULATE(
+    [Attrition Rate %],
+    Employees[OverTime] = "Yes"
+)
+
+Non-Overtime Attrition Rate % =
+CALCULATE(
+    [Attrition Rate %],
+    Employees[OverTime] = "No"
+)
+
+Overtime Attrition Gap (pts) =
+([Overtime Attrition Rate %] - [Non-Overtime Attrition Rate %]) * 100
+
+// ===== Income Gap =====
+Avg Income - Attrited =
+CALCULATE([Avg Monthly Income], Employees[Attrition] = "Yes")
+
+Avg Income - Retained =
+CALCULATE([Avg Monthly Income], Employees[Attrition] = "No")
+
+Income Gap % =
+DIVIDE([Avg Income - Retained] - [Avg Income - Attrited], [Avg Income - Retained], 0)
+
+// ===== High-Risk Segment =====
+High Risk Employees =
+CALCULATE(
+    [Total Employees],
+    Employees[OverTime] = "Yes",
+    Employees[JobSatisfaction] <= 2
+)
+
+High Risk Attrition Rate % =
+CALCULATE(
+    [Attrition Rate %],
+    Employees[OverTime] = "Yes",
+    Employees[JobSatisfaction] <= 2
+)
+
+High Risk Multiplier = DIVIDE([High Risk Attrition Rate %], [Attrition Rate %], 0)
